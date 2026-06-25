@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int                    @id @default(autoincrement())
+  email        String                 @unique
+  username     String                 @unique
+  password     String
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
+  items        InventoryItem[]
+  transactions InventoryTransaction[]
+}
+
+model InventoryItem {
+  id            Int                    @id @default(autoincrement())
+  name          String
+  sku           String                 @unique
+  description   String?
+  category      String
+  quantity      Int                    @default(0)
+  price         Float                  @default(0.0)
+  minStockLevel Int                    @default(5)
+  supplier      String?
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  userId        Int
+  user          User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  InventoryTransaction[]
+}
+
+model InventoryTransaction {
+  id        Int           @id @default(autoincrement())
+  type      String        // "IN", "OUT", "ADJUSTMENT"
+  quantity  Int
+  note      String?
+  createdAt DateTime      @default(now())
+  itemId    Int
+  item      InventoryItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  userId    Int
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
